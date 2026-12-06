@@ -1,9 +1,11 @@
 package br.com.tesouromonitor.service;
 
 import br.com.tesouromonitor.domain.AtivoCarteira;
+import br.com.tesouromonitor.config.MonitoramentoProperties;
 import br.com.tesouromonitor.dto.AtivoCarteiraResponseDTO;
 import br.com.tesouromonitor.dto.PosicaoCarteiraResponseDTO;
 import br.com.tesouromonitor.dto.ResumoCarteiraResponseDTO;
+import br.com.tesouromonitor.dto.SituacaoMonitoramento;
 import br.com.tesouromonitor.repository.AtivoCarteiraRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -18,13 +20,16 @@ public class ResumoCarteiraService {
     private final AtivoCarteiraRepository ativoRepository;
     private final CotacaoDiariaService cotacaoService;
     private final MonitoramentoService monitoramentoService;
+    private final BigDecimal limiteAgioPercentual;
 
     public ResumoCarteiraService(AtivoCarteiraRepository ativoRepository,
                                  CotacaoDiariaService cotacaoService,
-                                 MonitoramentoService monitoramentoService) {
+                                 MonitoramentoService monitoramentoService,
+                                 MonitoramentoProperties monitoramentoProperties) {
         this.ativoRepository = ativoRepository;
         this.cotacaoService = cotacaoService;
         this.monitoramentoService = monitoramentoService;
+        this.limiteAgioPercentual = monitoramentoProperties.getLimiteAgioPercentual();
     }
 
     @Transactional(readOnly = true)
@@ -52,13 +57,16 @@ public class ResumoCarteiraService {
                 var calculo = resultado.orElseThrow();
                 posicoes.add(new PosicaoCarteiraResponseDTO(AtivoCarteiraResponseDTO.from(ativo),
                         atual.getDataCotacao(), atual.getPrecoResgateAtual(), calculo.valorInvestido(),
-                        calculo.valorAtualEstimado(), calculo.variacaoValor(), calculo.variacaoPercentual()));
+                        calculo.valorAtualEstimado(), calculo.variacaoValor(), calculo.variacaoPercentual(),
+                        limiteAgioPercentual,
+                        calculo.variacaoPercentual().compareTo(limiteAgioPercentual) >= 0
+                                ? SituacaoMonitoramento.LIMITE_ATINGIDO : SituacaoMonitoramento.ABAIXO_LIMITE));
             } else {
                 indisponiveis++;
                 posicoes.add(new PosicaoCarteiraResponseDTO(AtivoCarteiraResponseDTO.from(ativo),
                         cotacao.map(c -> c.getDataCotacao()).orElse(null),
                         cotacao.map(c -> c.getPrecoResgateAtual()).orElse(null), investido.orElse(null),
-                        null, null, null));
+                        null, null, null, limiteAgioPercentual, SituacaoMonitoramento.SEM_COTACAO));
             }
         }
 

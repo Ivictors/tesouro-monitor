@@ -10,5 +10,7 @@ public record PosicaoCarteiraResponseDTO(
         BigDecimal valorInvestido,
         BigDecimal valorAtualEstimado,
         BigDecimal variacaoValor,
-        BigDecimal variacaoPercentual) {
+        BigDecimal variacaoPercentual,
+        BigDecimal limitePercentual,
+        SituacaoMonitoramento situacaoMonitoramento) {
 }
