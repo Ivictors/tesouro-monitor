@@ -49,5 +49,6 @@ Este documento descreve o MVP pessoal e as melhorias da carteira. O catálogo da
 - A sincronização inicial baixa o CSV histórico completo antes de selecionar a data-base mais recente.
 - A aplicação não pode ser exposta à rede ou à internet até haver autenticação e autorização.
 - Testes de integração PostgreSQL precisam de Docker ativo para executar fora do CI.
-- Na branch de trabalho das issues #22 e #23, `npm test` passou com 29 testes, `npm run build` passou e `mvn verify` passou com JDK 21 override: 64 testes, sem falhas ou erros.
-- Os cinco testes PostgreSQL/Testcontainers foram ignorados localmente porque a biblioteca não detectou o Docker Desktop, embora o CLI do Docker esteja acessível. A execução completa com Java 25 e PostgreSQL deve ser confirmada no CI antes do merge; veja o plano de monitoramento.
+- Na branch de trabalho das issues #22 e #23, `mvn verify` passou localmente com JDK 21 override: 64 testes, zero falhas, erros ou skips; `npm test` passou com 29 testes e `npm run build` passou.
+- O CI do PR #25 passou com Java 25, 64 testes backend sem skips (incluindo cinco testes PostgreSQL/Testcontainers), 29 testes frontend e build: [execução 47672650908](https://github.com/Ivictors/tesouro-monitor/actions/runs/47672650908). O Surefire define API Docker 1.44 para contornar a versão 1.32 do cliente padrão incompatível com o engine atual.
+- A aplicação foi iniciada localmente no perfil `prod` com PostgreSQL 18.6; a migração V3 aplicou-se e backend, frontend e proxy `/api` responderam HTTP 200. Os processos foram encerrados depois do smoke test e o volume foi preservado.

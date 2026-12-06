@@ -42,9 +42,11 @@ O PR #24 integrou à `main` os trabalhos abaixo, cada um em commit próprio:
 - Relato de falhas parciais de avaliação durante a sincronização (`10c9ef3`).
 - Testes de preservação da carteira diante de CSV inválido (`1169222`) e contratos HTTP do frontend (`d3cd3a2`).
 
-Na branch `feature/22-estado-monitoramento`, a issue #22 foi implementada no commit `ee8859f`: cada posição informa limite e estado calculado pelo backend, e a interface diferencia cotação ausente de falha da última sincronização, mostrando a data da cotação salva. A issue #23 recebeu testes de cruzamento, deduplicação, retorno abaixo do limite, deságio, falha da fonte e persistência PostgreSQL no commit `eb2690a`. Ambas permanecem abertas até revisão e merge manual.
+Na branch `feature/22-estado-monitoramento`, a issue #22 foi implementada no commit `ee8859f`: cada posição informa limite e estado calculado pelo backend, e a interface diferencia cotação ausente de falha da última sincronização, mostrando a data da cotação salva. A issue #23 recebeu testes de cruzamento, deduplicação, retorno abaixo do limite, deságio, falha da fonte e persistência PostgreSQL no commit `eb2690a`. A compatibilidade do cliente Docker de teste foi ajustada no commit `753c1f6`. As issues #22 e #23 seguem abertas aguardando revisão e merge manual.
 
-Validação local desta branch: `mvn verify` passou com JDK 21 override (64 testes, 0 falhas, 0 erros; 5 testes PostgreSQL/Testcontainers foram ignorados porque a biblioteca não detectou o Docker Desktop), `npm test` passou com 29 testes e `npm run build` passou. O backend também iniciou no perfil `prod`, conectou ao PostgreSQL 18.6, aplicou a migração V3 e respondeu HTTP 200; frontend e proxy `/api` responderam HTTP 200. A porta 5432 estava ocupada, então o Compose foi iniciado na 5433. Backend, frontend e container do projeto foram encerrados após a verificação; o volume do banco foi preservado. A validação Java 25/PostgreSQL completa depende do CI desta branch.
+Validação local desta branch: `mvn verify` passou com JDK 21 override (64 testes, 0 falhas, 0 erros e 0 skips), `npm test` passou com 29 testes e `npm run build` passou. O backend iniciou no perfil `prod`, conectou ao PostgreSQL 18.6, aplicou a migração V3 e respondeu HTTP 200; frontend e proxy `/api` responderam HTTP 200. A porta 5432 estava ocupada, então o Compose foi iniciado na 5433. Backend, frontend e container do projeto foram encerrados após a verificação; o volume do banco foi preservado.
+
+O CI do PR #25 passou em [47672650908](https://github.com/Ivictors/tesouro-monitor/actions/runs/47672650908): Java 25, 64 testes backend sem skips, cinco testes PostgreSQL/Testcontainers aprovados, 29 testes frontend e build aprovado.
 
 ## Critérios de aceitação
 
@@ -65,7 +67,7 @@ Validação local desta branch: `mvn verify` passou com JDK 21 override (64 test
 
 - Preservar as regras já aprovadas em `docs/regras-monitoramento.md`.
 - Confirmar nomes/campos do CSV oficial e a chave canônica com a fixture e o parser existentes.
-- Issues de execução: [#21 catálogo oficial](https://github.com/Ivictors/tesouro-monitor/issues/21) concluída e integrada; [#22 limite e estado da cotação](https://github.com/Ivictors/tesouro-monitor/issues/22) e [#23 testes do fluxo](https://github.com/Ivictors/tesouro-monitor/issues/23) aguardam CI e revisão.
+- Issues de execução: [#21 catálogo oficial](https://github.com/Ivictors/tesouro-monitor/issues/21) concluída e integrada; [#22 limite e estado da cotação](https://github.com/Ivictors/tesouro-monitor/issues/22) e [#23 testes do fluxo](https://github.com/Ivictors/tesouro-monitor/issues/23) aguardam revisão e merge manual.
 - **Aceite:** contrato do catálogo e formato da chave documentados; nenhuma regra financeira nova introduzida.
 
 ### Etapa 1 — Catálogo oficial para cadastro — concluída na `main` (issue #21)
