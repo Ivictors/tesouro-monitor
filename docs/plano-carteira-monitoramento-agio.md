@@ -8,7 +8,7 @@ O produto continua pessoal e local. Este plano não inclui recomendação de com
 
 ## Estado inicial verificado na `main`
 
-Este retrato corresponde ao ponto de partida da análise, antes da implementação da issue #21. A implementação descrita abaixo está na branch `feature/plano-carteira-agio`, no PR [#24](https://github.com/Ivictors/tesouro-monitor/pull/24), ainda aberto; portanto, não representa o estado da `main`.
+Este retrato corresponde ao ponto de partida da análise, antes da implementação da issue #21. A issue #21 foi entregue pelo PR [#24](https://github.com/Ivictors/tesouro-monitor/pull/24), mesclado em 26/11/2026 no commit `4b1f429`; esse conteúdo já integra a `main`. As issues #22 e #23 estão sendo trabalhadas na branch temporária `feature/22-estado-monitoramento`.
 
 O fluxo principal já existe; não deve ser reimplementado:
 
@@ -34,7 +34,7 @@ Conforme a issue #21, o cadastro seleciona o título do catálogo oficial sincro
 
 ## Estado da implementação na branch
 
-Em 2026-11-26, o PR #24 contém os trabalhos abaixo, cada um em commit próprio:
+O PR #24 integrou à `main` os trabalhos abaixo, cada um em commit próprio:
 
 - Issue #21: catálogo oficial e seleção do título no cadastro (`2a3c7ac`).
 - Precisão decimal e migração V3 (`401b281`). A migração preserva os valores existentes e permite quatro casas para taxa e quantidade; decimais que já tenham sido arredondados pela escala anterior não podem ser recuperados.
@@ -42,9 +42,9 @@ Em 2026-11-26, o PR #24 contém os trabalhos abaixo, cada um em commit próprio:
 - Relato de falhas parciais de avaliação durante a sincronização (`10c9ef3`).
 - Testes de preservação da carteira diante de CSV inválido (`1169222`) e contratos HTTP do frontend (`d3cd3a2`).
 
-A issue #22 continua aberta: ainda faltam os estados explícitos por posição para cotação ausente, falha/ausência de sincronização e comparação da posição com o limite, além da apresentação dos dados de cotação por posição conforme os critérios da issue. A issue #23 também continua aberta: faltam cenários de cruzamento, deduplicação e novo cruzamento, cobertura PostgreSQL efetivamente executada e validação ponta a ponta completa. Os testes PostgreSQL adicionados dependem do Docker; nesta máquina o daemon não estava disponível.
+Na branch `feature/22-estado-monitoramento`, a issue #22 foi implementada no commit `ee8859f`: cada posição informa limite e estado calculado pelo backend, e a interface diferencia cotação ausente de falha da última sincronização, mostrando a data da cotação salva. A issue #23 recebeu testes de cruzamento, deduplicação, retorno abaixo do limite, deságio, falha da fonte e persistência PostgreSQL no commit `eb2690a`. Ambas permanecem abertas até revisão e merge manual.
 
-O CI do PR para o último commit de implementação (`d3cd3a2`) passou. O PR permanece aberto e não foi mesclado.
+Validação local desta branch: `mvn verify` passou com JDK 21 override (64 testes, 0 falhas, 0 erros; 5 testes PostgreSQL/Testcontainers foram ignorados porque a biblioteca não detectou o Docker Desktop), `npm test` passou com 29 testes e `npm run build` passou. O backend também iniciou no perfil `prod`, conectou ao PostgreSQL 18.6, aplicou a migração V3 e respondeu HTTP 200; frontend e proxy `/api` responderam HTTP 200. A porta 5432 estava ocupada, então o Compose foi iniciado na 5433. Backend, frontend e container do projeto foram encerrados após a verificação; o volume do banco foi preservado. A validação Java 25/PostgreSQL completa depende do CI desta branch.
 
 ## Critérios de aceitação
 
@@ -65,10 +65,10 @@ O CI do PR para o último commit de implementação (`d3cd3a2`) passou. O PR per
 
 - Preservar as regras já aprovadas em `docs/regras-monitoramento.md`.
 - Confirmar nomes/campos do CSV oficial e a chave canônica com a fixture e o parser existentes.
-- Issues de execução abertas e ligadas aos ACs acima: [#21 catálogo oficial](https://github.com/Ivictors/tesouro-monitor/issues/21), [#22 limite e estado da cotação](https://github.com/Ivictors/tesouro-monitor/issues/22), [#23 testes do fluxo](https://github.com/Ivictors/tesouro-monitor/issues/23).
+- Issues de execução: [#21 catálogo oficial](https://github.com/Ivictors/tesouro-monitor/issues/21) concluída e integrada; [#22 limite e estado da cotação](https://github.com/Ivictors/tesouro-monitor/issues/22) e [#23 testes do fluxo](https://github.com/Ivictors/tesouro-monitor/issues/23) aguardam CI e revisão.
 - **Aceite:** contrato do catálogo e formato da chave documentados; nenhuma regra financeira nova introduzida.
 
-### Etapa 1 — Catálogo oficial para cadastro — implementada na branch (issue #21)
+### Etapa 1 — Catálogo oficial para cadastro — concluída na `main` (issue #21)
 
 Issue: [#21](https://github.com/Ivictors/tesouro-monitor/issues/21).
 
@@ -78,7 +78,7 @@ Issue: [#21](https://github.com/Ivictors/tesouro-monitor/issues/21).
 - **Testes:** serviço/repositório com nomes repetidos em datas diferentes; endpoint; componentes React para seleção, loading, vazio e erro.
 - **Aceite:** AC-01, AC-02 e AC-03.
 
-### Etapa 2 — Expor limite e tornar o estado legível — parcial na branch (issue #22 aberta)
+### Etapa 2 — Expor limite e tornar o estado legível — implementada na branch (issue #22 aberta até o merge)
 
 Issue: [#22](https://github.com/Ivictors/tesouro-monitor/issues/22).
 
@@ -88,7 +88,7 @@ Issue: [#22](https://github.com/Ivictors/tesouro-monitor/issues/22).
 - **Testes:** valor padrão, valor configurado, contrato API e renderização sem cálculo financeiro no frontend.
 - **Aceite:** AC-04, AC-07 e AC-08.
 
-### Etapa 3 — Completar cenários de sincronização e alertas — parcial na branch (issue #23 aberta)
+### Etapa 3 — Completar cenários de sincronização e alertas — testes implementados na branch (issue #23 aberta até o CI/merge)
 
 Issue: [#23](https://github.com/Ivictors/tesouro-monitor/issues/23).
 Executar após as mudanças de contrato e interface das issues #21 e #22, para validar o fluxo com as decisões finais já aplicadas.
@@ -115,6 +115,6 @@ Complementa a issue [#23](https://github.com/Ivictors/tesouro-monitor/issues/23)
 
 ## Branch e fluxo de entrega
 
-- Branch temporária: `feature/plano-carteira-agio`, criada diretamente de `origin/main` sem atualizar a branch local `main`.
+- Branch temporária atual: `feature/22-estado-monitoramento`, criada a partir da `main` já atualizada pelo merge do PR #24.
 - Manter o PR #20 independente e inalterado; esta funcionalidade não deve depender de ele ser mergeado.
-- Quando a implementação for autorizada: uma issue por vez, commit Conventional Commit em português por tarefa, testes relevantes e PR para revisão humana. Não fazer merge para `main`.
+- Uma issue por commit Conventional Commit em português; abrir o PR após implementação e validação, revisar o CI e aguardar o merge manual. Não fazer merge para `main`.

@@ -1,6 +1,6 @@
 # Critérios de aceitação e entrega
 
-Este documento descreve o MVP pessoal e as melhorias da carteira. Os critérios gerais abaixo têm evidências históricas de CI; o andamento da branch de trabalho e os limites da validação local estão registrados em [`plano-carteira-monitoramento-agio.md`](plano-carteira-monitoramento-agio.md). A branch `feature/plano-carteira-agio` segue no PR #24 aberto e ainda não foi integrada à `main`.
+Este documento descreve o MVP pessoal e as melhorias da carteira. O catálogo da issue #21 já integra a `main` pelo PR #24. As issues #22 e #23 estão na branch temporária `feature/22-estado-monitoramento`, aguardando CI e revisão; o estado detalhado e os limites da validação local estão em [`plano-carteira-monitoramento-agio.md`](plano-carteira-monitoramento-agio.md).
 
 ## Stack e arquitetura
 
@@ -49,5 +49,5 @@ Este documento descreve o MVP pessoal e as melhorias da carteira. Os critérios 
 - A sincronização inicial baixa o CSV histórico completo antes de selecionar a data-base mais recente.
 - A aplicação não pode ser exposta à rede ou à internet até haver autenticação e autorização.
 - Testes de integração PostgreSQL precisam de Docker ativo para executar fora do CI.
-- Na branch do PR #24, a suíte frontend atual passou com 27 testes e `npm run build`; os testes Maven focados das alterações passaram usando JDK 21 com override de compilação, pois o ambiente local não dispõe de JDK 25. O CI do commit `d3cd3a2`, que executa com Java 25, passou.
-- Os cenários PostgreSQL/Testcontainers não foram executados localmente porque o daemon Docker não estava disponível. Os critérios completos das issues #22 e #23 seguem pendentes; ver o plano de monitoramento para a lista do que falta.
+- Na branch de trabalho das issues #22 e #23, `npm test` passou com 29 testes, `npm run build` passou e `mvn verify` passou com JDK 21 override: 64 testes, sem falhas ou erros.
+- Os cinco testes PostgreSQL/Testcontainers foram ignorados localmente porque a biblioteca não detectou o Docker Desktop, embora o CLI do Docker esteja acessível. A execução completa com Java 25 e PostgreSQL deve ser confirmada no CI antes do merge; veja o plano de monitoramento.
