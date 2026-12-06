@@ -102,6 +102,37 @@ class TesouroCsvWorkflowIntegrationTest {
     }
 
     @Test
+    void soCriaNovoAlertaDepoisDeRetornarAbaixoDoLimiteECruzarNovamente() throws Exception {
+        cadastrarAtivo();
+
+        corpoCsv.set(csv("02/10/2026", "105,00"));
+        sincronizarComSucesso();
+        sincronizarComSucesso();
+        org.assertj.core.api.Assertions.assertThat(alertaRepository.count()).isEqualTo(1);
+
+        corpoCsv.set(csv("03/10/2026", "104,00"));
+        sincronizarComSucesso();
+        org.assertj.core.api.Assertions.assertThat(alertaRepository.count()).isEqualTo(1);
+
+        corpoCsv.set(csv("04/10/2026", "105,00"));
+        sincronizarComSucesso();
+        org.assertj.core.api.Assertions.assertThat(alertaRepository.count()).isEqualTo(2);
+    }
+
+    @Test
+    void cotacaoComDesagioNaoGeraAlerta() throws Exception {
+        cadastrarAtivo();
+        corpoCsv.set(csv("02/10/2026", "95,00"));
+
+        sincronizarComSucesso();
+
+        org.assertj.core.api.Assertions.assertThat(alertaRepository.count()).isZero();
+        mockMvc.perform(get("/api/ativos/resumo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicoes[0].variacaoPercentual").value(-5.00));
+    }
+
+    @Test
     void falhaDaFonteNaoExibeCorpoSensivelNemApagaCotacaoAnterior() throws Exception {
         cadastrarAtivo();
         sincronizarComSucesso();
@@ -114,10 +145,16 @@ class TesouroCsvWorkflowIntegrationTest {
                 .andExpect(jsonPath("$.mensagem").value(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("confidencial"))));
 
+        mockMvc.perform(get("/api/sincronizacao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sucesso").value(false))
+                .andExpect(jsonPath("$.concluidaEm").isNotEmpty());
+
         org.assertj.core.api.Assertions.assertThat(cotacaoRepository.count()).isEqualTo(1);
         mockMvc.perform(get("/api/ativos/resumo"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.valorAtualEstimado").value(210.00));
+                .andExpect(jsonPath("$.valorAtualEstimado").value(210.00))
+                .andExpect(jsonPath("$.posicoes[0].dataCotacao").value("2026-10-02"));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -170,6 +207,12 @@ class TesouroCsvWorkflowIntegrationTest {
                 .andExpect(jsonPath("$.sucesso").value(true))
                 .andExpect(jsonPath("$.cotacoesPersistidas").value(1))
                 .andExpect(jsonPath("$.posicoesCorrespondentes").value(1));
+    }
+
+    private static String csv(String dataBase, String puVenda) {
+        return "Tipo Titulo;Data Vencimento;Data Base;Taxa Compra Manha;Taxa Venda Manha;"
+                + "PU Compra Manha;PU Venda Manha;PU Base Manha\n"
+                + "Tesouro Selic;01/03/2031;" + dataBase + ";0,09;0,10;104,00;" + puVenda + ";104,00";
     }
 
     private static Stream<Arguments> csvsInvalidos() {
