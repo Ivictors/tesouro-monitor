@@ -26,6 +26,8 @@ const position = {
   valorAtualEstimado: 210,
   variacaoValor: 10,
   variacaoPercentual: 5,
+  limitePercentual: 5,
+  situacaoMonitoramento: 'LIMITE_ATINGIDO',
 }
 
 const emptySummary = {
@@ -385,10 +387,38 @@ describe('painel e gestão da carteira', () => {
       variacaoValor: null,
       variacaoPercentual: null,
       cotacoesIndisponiveis: 1,
-      posicoes: [{ ...position, dataCotacao: null, puVenda: null, valorAtualEstimado: null, variacaoValor: null, variacaoPercentual: null }],
+      posicoes: [{ ...position, dataCotacao: null, puVenda: null, valorAtualEstimado: null, variacaoValor: null, variacaoPercentual: null, situacaoMonitoramento: 'SEM_COTACAO' }],
     }] })
     render(<App />)
     expect(await screen.findByText(/1 posição\(ões\) sem cálculo/)).toBeInTheDocument()
     expect(screen.getAllByText('Indisponível').length).toBeGreaterThan(0)
+    expect(screen.getByText('Sem cotação correspondente')).toBeInTheDocument()
+  })
+
+  it('mostra o limite e a classificação calculada pelo backend em cada posição', async () => {
+    setupApi({ summaries: [{
+      ...populatedSummary,
+      posicoes: [{ ...position, variacaoPercentual: 5, limitePercentual: 7.25, situacaoMonitoramento: 'ABAIXO_LIMITE' }],
+    }] })
+    render(<App />)
+
+    expect(await screen.findByText('Abaixo do limite · 7,25%')).toBeInTheDocument()
+    expect(screen.getAllByText('PU Venda').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText(/Cotação de 02\/10\/2026/)).toBeInTheDocument()
+  })
+
+  it('diferencia falha de sincronização de cotação ausente e informa a última tentativa', async () => {
+    setupApi({ failSync: true, summaries: [{
+      ...populatedSummary,
+      valorAtualEstimado: null,
+      variacaoValor: null,
+      variacaoPercentual: null,
+      cotacoesIndisponiveis: 1,
+      posicoes: [{ ...position, dataCotacao: null, puVenda: null, valorAtualEstimado: null, variacaoValor: null, variacaoPercentual: null, situacaoMonitoramento: 'SEM_COTACAO' }],
+    }] })
+    render(<App />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível sincronizar as cotações.')
+    expect(screen.getByText('Sem cotação correspondente')).toBeInTheDocument()
   })
 })

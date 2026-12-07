@@ -21,6 +21,8 @@ export type Posicao = {
   valorAtualEstimado: number | null
   variacaoValor: number | null
   variacaoPercentual: number | null
+  limitePercentual: number
+  situacaoMonitoramento: 'SEM_COTACAO' | 'ABAIXO_LIMITE' | 'LIMITE_ATINGIDO'
 }
 
 export type ResumoCarteira = {

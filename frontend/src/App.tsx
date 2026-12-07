@@ -97,7 +97,8 @@ export default function App() {
   useEffect(() => {
     void ativosApi.statusSincronizacao().then(status => {
       setSyncStatus(status)
-      if (status.sucesso && status.monitoramentoCompleto === false) setSyncWarning(status.mensagem)
+      if (status.sucesso === false && status.concluidaEm) setSyncError(status.mensagem)
+      else if (status.sucesso && status.monitoramentoCompleto === false) setSyncWarning(status.mensagem)
     }).catch(() => {
       setSyncError('Não foi possível consultar o estado da sincronização.')
     })
@@ -319,11 +320,12 @@ export default function App() {
           {!loading && !error && positions.length === 0 && <div className="empty-state"><span className="empty-icon" aria-hidden="true">＋</span><p>Sua carteira começa com o primeiro título.</p><span>Preencha os dados ao lado para acompanhar sua posição.</span></div>}
           {!loading && positions.length > 0 && (
             <div className="table-wrap"><table>
-              <thead><tr><th>Título</th><th>Investido</th><th>PU Venda</th><th>Variação</th><th>Ações</th></tr></thead>
+              <thead><tr><th>Título</th><th>Investido</th><th>PU Venda</th><th>Variação</th><th>Monitoramento</th><th>Ações</th></tr></thead>
               <tbody>{positions.map(position => <tr key={position.ativo.id}>
-                <td><strong>{position.ativo.nomeTitulo}</strong><span className="subcell">Cotação de {date(position.dataCotacao)}</span></td>
+                <td><strong>{position.ativo.nomeTitulo}</strong><span className="subcell">{position.dataCotacao === null ? 'Sem cotação disponível' : `${syncStatus?.sucesso === false ? 'Última cotação salva de' : 'Cotação de'} ${date(position.dataCotacao)}`}</span></td>
                 <td>{money(position.valorInvestido)}</td><td>{money(position.puVenda)}</td>
                 <td>{position.variacaoPercentual === null ? 'Indisponível' : `${percent.format(position.variacaoPercentual)}%`}<span className="subcell">{money(position.variacaoValor)}</span></td>
+                <td>{position.situacaoMonitoramento === 'SEM_COTACAO' ? 'Sem cotação correspondente' : position.situacaoMonitoramento === 'LIMITE_ATINGIDO' ? `Limite atingido · ${percent.format(position.limitePercentual)}%` : `Abaixo do limite · ${percent.format(position.limitePercentual)}%`}</td>
                 <td className="actions"><button type="button" className="text-button" onClick={() => setSelectedId(position.ativo.id)}>Histórico</button><button type="button" className="text-button" onClick={() => edit(position.ativo)}>Editar</button><button type="button" className="text-button danger-text" onClick={() => void remove(position.ativo)}>Remover</button></td>
               </tr>)}</tbody>
             </table></div>

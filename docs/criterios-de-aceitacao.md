@@ -1,6 +1,6 @@
 # Critérios de aceitação e entrega
 
-Este documento descreve o MVP pessoal e as melhorias da carteira. Os critérios gerais abaixo têm evidências históricas de CI; o andamento da branch de trabalho e os limites da validação local estão registrados em [`plano-carteira-monitoramento-agio.md`](plano-carteira-monitoramento-agio.md). A branch `feature/plano-carteira-agio` segue no PR #24 aberto e ainda não foi integrada à `main`.
+Este documento descreve o MVP pessoal e as melhorias da carteira. O catálogo da issue #21 já integra a `main` pelo PR #24. As issues #22 e #23 estão na branch temporária `feature/22-estado-monitoramento`, aguardando CI e revisão; o estado detalhado e os limites da validação local estão em [`plano-carteira-monitoramento-agio.md`](plano-carteira-monitoramento-agio.md).
 
 ## Stack e arquitetura
 
@@ -49,5 +49,6 @@ Este documento descreve o MVP pessoal e as melhorias da carteira. Os critérios 
 - A sincronização inicial baixa o CSV histórico completo antes de selecionar a data-base mais recente.
 - A aplicação não pode ser exposta à rede ou à internet até haver autenticação e autorização.
 - Testes de integração PostgreSQL precisam de Docker ativo para executar fora do CI.
-- Na branch do PR #24, a suíte frontend atual passou com 27 testes e `npm run build`; os testes Maven focados das alterações passaram usando JDK 21 com override de compilação, pois o ambiente local não dispõe de JDK 25. O CI do commit `d3cd3a2`, que executa com Java 25, passou.
-- Os cenários PostgreSQL/Testcontainers não foram executados localmente porque o daemon Docker não estava disponível. Os critérios completos das issues #22 e #23 seguem pendentes; ver o plano de monitoramento para a lista do que falta.
+- Na branch de trabalho das issues #22 e #23, `mvn verify` passou localmente com JDK 21 override: 64 testes, zero falhas, erros ou skips; `npm test` passou com 29 testes e `npm run build` passou.
+- O CI do PR #25 passou com Java 25, 64 testes backend sem skips (incluindo cinco testes PostgreSQL/Testcontainers), 29 testes frontend e build: [execução 47672650908](https://github.com/Ivictors/tesouro-monitor/actions/runs/47672650908). O Surefire define API Docker 1.44 para contornar a versão 1.32 do cliente padrão incompatível com o engine atual.
+- A aplicação foi iniciada localmente no perfil `prod` com PostgreSQL 18.6; a migração V3 aplicou-se e backend, frontend e proxy `/api` responderam HTTP 200. Os processos foram encerrados depois do smoke test e o volume foi preservado.

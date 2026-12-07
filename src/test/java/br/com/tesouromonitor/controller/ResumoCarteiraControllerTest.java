@@ -54,7 +54,9 @@ class ResumoCarteiraControllerTest {
                 .andExpect(jsonPath("$.valorAtualEstimado").value(210.00))
                 .andExpect(jsonPath("$.variacaoValor").value(10.00))
                 .andExpect(jsonPath("$.variacaoPercentual").value(5.00))
-                .andExpect(jsonPath("$.posicoes[0].puVenda").value(105.00));
+                .andExpect(jsonPath("$.posicoes[0].puVenda").value(105.00))
+                .andExpect(jsonPath("$.posicoes[0].limitePercentual").value(5.00))
+                .andExpect(jsonPath("$.posicoes[0].situacaoMonitoramento").value("LIMITE_ATINGIDO"));
     }
 
     @Test
@@ -64,6 +66,8 @@ class ResumoCarteiraControllerTest {
                 .andExpect(jsonPath("$.totalInvestido").value(200.00))
                 .andExpect(jsonPath("$.valorAtualEstimado").doesNotExist())
                 .andExpect(jsonPath("$.cotacoesIndisponiveis").value(1))
-                .andExpect(jsonPath("$.posicoes[0].variacaoPercentual").doesNotExist());
+                .andExpect(jsonPath("$.posicoes[0].variacaoPercentual").doesNotExist())
+                .andExpect(jsonPath("$.posicoes[0].situacaoMonitoramento").value("SEM_COTACAO"))
+                .andExpect(jsonPath("$.posicoes[0].limitePercentual").value(5.00));
     }
 }

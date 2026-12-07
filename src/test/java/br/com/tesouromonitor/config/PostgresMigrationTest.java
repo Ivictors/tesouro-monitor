@@ -90,6 +90,31 @@ class PostgresMigrationTest {
     }
 
     @Test
+    @Transactional
+    void persisteCotacaoEAlertaAssociadosAoAtivoNoPostgres() {
+        AtivoCarteira ativo = repository.save(new AtivoCarteira(null, "Tesouro Selic - 2031-03-01",
+                LocalDate.of(2026, 1, 10), new BigDecimal("0.10"),
+                new BigDecimal("100.00"), new BigDecimal("2.00")));
+        CotacaoDiaria cotacao = cotacaoRepository.save(new CotacaoDiaria(null, ativo.getNomeTitulo(),
+                LocalDate.of(2026, 10, 2), new BigDecimal("0.10"),
+                new BigDecimal("104.00"), new BigDecimal("105.00")));
+        AlertaMonitoramento alerta = alertaRepository.save(new AlertaMonitoramento(null, ativo.getId(),
+                cotacao.getId(), ativo.getNomeTitulo(), cotacao.getDataCotacao(),
+                new BigDecimal("5.00"), "VALORIZACAO_ACIMA_LIMITE", new BigDecimal("5.00"),
+                LocalDateTime.of(2026, 10, 2, 10, 15), false, null));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(repository.findById(ativo.getId())).isPresent();
+        assertThat(cotacaoRepository.findById(cotacao.getId()))
+                .get().extracting(CotacaoDiaria::getPrecoResgateAtual)
+                .isEqualTo(new BigDecimal("105.00"));
+        assertThat(alertaRepository.findById(alerta.getId()))
+                .get().extracting(AlertaMonitoramento::getCotacaoId).isEqualTo(cotacao.getId());
+    }
+
+    @Test
     void atualizaBancoV2SemPerderAtivoCotacaoOuAlerta() throws Exception {
         String schema = "tesouro_upgrade_" + UUID.randomUUID().toString().replace("-", "");
         Flyway v2 = flywayForSchema(schema).target("2").load();
